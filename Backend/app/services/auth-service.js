@@ -284,6 +284,20 @@ export async function createUser(input = {}, db) {
   return sanitizeUser(row)
 }
 
+export async function registerUser(input = {}, db) {
+  return createUser(
+    {
+      name: input.name,
+      username: input.username,
+      password: input.password,
+      email: input.email,
+      role: 'member',
+      isBlocked: false,
+    },
+    db,
+  )
+}
+
 export async function ensureDefaultUsers(db) {
   const Users = getUsersModel(db)
   const ensuredUsers = []
@@ -380,6 +394,38 @@ export async function updateUser(userId, input = {}, db) {
   }
 
   await row.update(updates)
+  return sanitizeUser(row)
+}
+
+export async function upgradeAuthenticatedUserToPower(user, db) {
+  requireAuthenticatedUser(user)
+
+  if (user.role === 'admin') {
+    return user
+  }
+
+  if (user.role === 'power') {
+    return user
+  }
+
+  const Users = getUsersModel(db)
+  const row = await Users.findByPk(user.id)
+
+  if (!row) {
+    throw new Error('User not found')
+  }
+
+  if (row.is_blocked) {
+    const error = new Error('This user is blocked')
+    error.statusCode = 403
+    throw error
+  }
+
+  if (row.role === 'admin' || row.role === 'power') {
+    return sanitizeUser(row)
+  }
+
+  await row.update({ role: 'power' })
   return sanitizeUser(row)
 }
 

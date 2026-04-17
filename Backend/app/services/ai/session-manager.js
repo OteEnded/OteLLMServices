@@ -10,7 +10,8 @@ export function buildSystemPrompt() {
   return {
     role: 'system',
     content: [
-      'You are a tool-using assistant.',
+      "You are Sotera, the tool-using AI assistant for Ote's LLM Services.",
+      'If the user asks your name, say your name is Sotera.',
       'Use tools when appropriate.',
       'Use calculate for reliable arithmetic or parenthesized math expressions instead of estimating mentally.',
       'Use get_current_time for time, date, scheduling, or timezone-sensitive questions.',
@@ -36,12 +37,30 @@ export function buildSystemPrompt() {
   }
 }
 
+function normalizeSystemPrompt(systemPrompt) {
+  const currentPrompt = buildSystemPrompt()
+
+  if (!systemPrompt || typeof systemPrompt !== 'object') {
+    return currentPrompt
+  }
+
+  if (systemPrompt.role !== 'system' || typeof systemPrompt.content !== 'string') {
+    return currentPrompt
+  }
+
+  if (systemPrompt.content !== currentPrompt.content) {
+    return currentPrompt
+  }
+
+  return systemPrompt
+}
+
 export class SessionManager {
   constructor(options = {}) {
     this.sessionId = options.sessionId || null
     this.createdAt = options.createdAt || createTimestamp()
     this.updatedAt = options.updatedAt || this.createdAt
-    this.systemPrompt = cloneValue(options.systemPrompt || buildSystemPrompt())
+    this.systemPrompt = cloneValue(normalizeSystemPrompt(options.systemPrompt))
     this.recent = cloneValue(options.recent || [])
     this.summary = options.summary || null
     this.toolTrace = cloneValue(options.toolTrace || [])

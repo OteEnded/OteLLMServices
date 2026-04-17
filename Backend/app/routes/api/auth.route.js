@@ -4,7 +4,9 @@ import {
   buildAuthCookie,
   buildLogoutCookie,
   getBootstrapStatus,
+  registerUser,
   requireAuthenticatedUser,
+  upgradeAuthenticatedUserToPower,
 } from '../../services/auth-service.js'
 
 function sendError(reply, error, fallbackMessage) {
@@ -36,6 +38,16 @@ export default async function authRoutes(fastify) {
     }
   })
 
+  fastify.post('/register', async (request, reply) => {
+    try {
+      const user = await registerUser(request.body || {}, fastify.db)
+      reply.header('Set-Cookie', buildAuthCookie(user))
+      return reply.code(201).send({ ok: true, data: user })
+    } catch (error) {
+      return sendError(reply, error, 'Failed to register user')
+    }
+  })
+
   fastify.post('/login', async (request, reply) => {
     try {
       const user = await authenticateUser(request.body || {}, fastify.db)
@@ -59,6 +71,19 @@ export default async function authRoutes(fastify) {
       }
     } catch (error) {
       return sendError(reply, error, 'Failed to load current user')
+    }
+  })
+
+  fastify.post('/upgrade-to-power', async (request, reply) => {
+    try {
+      const user = await upgradeAuthenticatedUserToPower(request.currentUser, fastify.db)
+      reply.header('Set-Cookie', buildAuthCookie(user))
+      return {
+        ok: true,
+        data: user,
+      }
+    } catch (error) {
+      return sendError(reply, error, 'Failed to upgrade user to power')
     }
   })
 }

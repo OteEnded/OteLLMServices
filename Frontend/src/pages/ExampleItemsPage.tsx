@@ -235,6 +235,13 @@ export default function ExampleItemsPage() {
   const [bootstrapPassword, setBootstrapPassword] = useState('');
   const [bootstrapEmail, setBootstrapEmail] = useState('');
   const [bootstrapLoading, setBootstrapLoading] = useState(false);
+  const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
+  const [registerName, setRegisterName] = useState('');
+  const [registerUsername, setRegisterUsername] = useState('');
+  const [registerPassword, setRegisterPassword] = useState('');
+  const [registerEmail, setRegisterEmail] = useState('');
+  const [registerLoading, setRegisterLoading] = useState(false);
+  const [upgradingToPower, setUpgradingToPower] = useState(false);
   const [showUserManager, setShowUserManager] = useState(false);
   const [users, setUsers] = useState<UserEntry[]>([]);
   const [usersLoading, setUsersLoading] = useState(false);
@@ -807,6 +814,43 @@ export default function ExampleItemsPage() {
     }
   };
 
+  const register = async () => {
+    setRegisterLoading(true);
+    setLoginError('');
+    try {
+      const res = await apiFetch(apiUrl('/api/auth/register'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: registerName, username: registerUsername, password: registerPassword, email: registerEmail }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data?.ok) throw new Error(data?.message || 'Registration failed');
+      setCurrentUser(data.data as CurrentUser);
+      setRegisterName(''); setRegisterUsername(''); setRegisterPassword(''); setRegisterEmail('');
+      await Promise.all([loadMeta(), loadSessions()]);
+    } catch (err) {
+      setLoginError(err instanceof Error ? err.message : 'Registration failed');
+    } finally {
+      setRegisterLoading(false);
+    }
+  };
+
+  const upgradeToPower = async () => {
+    setUpgradingToPower(true);
+    setError('');
+    try {
+      const res = await apiFetch(apiUrl('/api/auth/upgrade-to-power'), { method: 'POST' });
+      const data = await res.json();
+      if (!res.ok || !data?.ok) throw new Error(data?.message || 'Upgrade failed');
+      setCurrentUser(data.data as CurrentUser);
+      await loadMeta();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Upgrade failed');
+    } finally {
+      setUpgradingToPower(false);
+    }
+  };
+
   const openMemoryManager = () => {
     setAddMemoryProvider(providerName);
     setAddMemoryResult('');
@@ -1106,15 +1150,34 @@ export default function ExampleItemsPage() {
             ) : (
               <>
                 <p className="eyebrow">AI service console</p>
-                <h3>Sign in</h3>
-                {loginError && <p className="auth-gate-error">{loginError}</p>}
-                <div className="auth-gate-fields">
-                  <input className="auth-gate-input" type="text" placeholder="Username" value={loginUsername} onChange={(e) => setLoginUsername(e.target.value)} disabled={loginLoading} onKeyDown={(e) => { if (e.key === 'Enter') void login(); }} />
-                  <input className="auth-gate-input" type="password" placeholder="Password" value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)} disabled={loginLoading} onKeyDown={(e) => { if (e.key === 'Enter') void login(); }} />
+                <div className="auth-gate-tabs">
+                  <button className={`auth-gate-tab${authMode === 'login' ? ' auth-gate-tab--active' : ''}`} onClick={() => { setAuthMode('login'); setLoginError(''); }}>Sign in</button>
+                  <button className={`auth-gate-tab${authMode === 'register' ? ' auth-gate-tab--active' : ''}`} onClick={() => { setAuthMode('register'); setLoginError(''); }}>Register</button>
                 </div>
-                <button className="auth-gate-btn" onClick={() => void login()} disabled={loginLoading || !loginUsername || !loginPassword}>
-                  {loginLoading ? 'Signing in…' : 'Sign in'}
-                </button>
+                {loginError && <p className="auth-gate-error">{loginError}</p>}
+                {authMode === 'login' ? (
+                  <>
+                    <div className="auth-gate-fields">
+                      <input className="auth-gate-input" type="text" placeholder="Username" value={loginUsername} onChange={(e) => setLoginUsername(e.target.value)} disabled={loginLoading} onKeyDown={(e) => { if (e.key === 'Enter') void login(); }} />
+                      <input className="auth-gate-input" type="password" placeholder="Password" value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)} disabled={loginLoading} onKeyDown={(e) => { if (e.key === 'Enter') void login(); }} />
+                    </div>
+                    <button className="auth-gate-btn" onClick={() => void login()} disabled={loginLoading || !loginUsername || !loginPassword}>
+                      {loginLoading ? 'Signing in…' : 'Sign in'}
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <div className="auth-gate-fields">
+                      <input className="auth-gate-input" type="text" placeholder="Full name" value={registerName} onChange={(e) => setRegisterName(e.target.value)} disabled={registerLoading} />
+                      <input className="auth-gate-input" type="text" placeholder="Username" value={registerUsername} onChange={(e) => setRegisterUsername(e.target.value)} disabled={registerLoading} />
+                      <input className="auth-gate-input" type="password" placeholder="Password" value={registerPassword} onChange={(e) => setRegisterPassword(e.target.value)} disabled={registerLoading} />
+                      <input className="auth-gate-input" type="email" placeholder="Email (optional)" value={registerEmail} onChange={(e) => setRegisterEmail(e.target.value)} disabled={registerLoading} />
+                    </div>
+                    <button className="auth-gate-btn" onClick={() => void register()} disabled={registerLoading || !registerName || !registerUsername || !registerPassword}>
+                      {registerLoading ? 'Creating account…' : 'Create account'}
+                    </button>
+                  </>
+                )}
               </>
             )}
           </div>
@@ -1138,6 +1201,11 @@ export default function ExampleItemsPage() {
             <span className="current-user-name">{currentUser.name}</span>
             {currentUser.role !== 'member' && (
               <span className={`role-pill role-pill--${currentUser.role}`}>{currentUser.role}</span>
+            )}
+            {currentUser.role === 'member' && (
+              <button className="upgrade-to-power-btn" onClick={() => void upgradeToPower()} disabled={upgradingToPower}>
+                {upgradingToPower ? 'Upgrading…' : 'Upgrade to Power'}
+              </button>
             )}
           </div>
           <div className="chat-sidebar-btn-row">
@@ -1190,7 +1258,7 @@ export default function ExampleItemsPage() {
                   <div className="chat-session-card-header">
                     {!showSessionManager && renamingSessionId === entry.sessionId ? (
                       <form
-                        className="chat-session-rename-form"
+                        className="chat-session-rename-form chat-session-rename-form--sidebar"
                         onMouseDown={(e) => e.stopPropagation()}
                         onSubmit={(e) => { e.preventDefault(); void commitRename(entry.sessionId, renameInput); }}
                       >
@@ -1204,21 +1272,31 @@ export default function ExampleItemsPage() {
                           onKeyDown={(e) => { if (e.key === 'Escape') { setRenamingSessionId(''); setRenameInput(''); } }}
                           onBlur={() => void commitRename(entry.sessionId, renameInput)}
                         />
-                        <button
-                          type="button"
-                          className="chat-session-suggest-btn"
-                          aria-label="Suggest a name from conversation"
-                          title="Suggest name"
-                          disabled={suggestingSessionId === entry.sessionId || entry.recentCount === 0}
-                          onMouseDown={(e) => e.preventDefault()}
-                          onClick={() => void fetchSuggestedTitle(entry.sessionId)}
-                        >{suggestingSessionId === entry.sessionId ? '…' : '✦'}</button>
-                        <button
-                          type="submit"
-                          className="chat-session-rename-confirm"
-                          aria-label="Confirm rename"
-                          onMouseDown={(e) => e.preventDefault()}
-                        >✓</button>
+                        <div className="chat-session-rename-btns">
+                          <button
+                            type="button"
+                            className="chat-session-suggest-btn"
+                            aria-label="Suggest a name from conversation"
+                            title="Suggest name"
+                            disabled={suggestingSessionId === entry.sessionId || entry.recentCount === 0}
+                            onMouseDown={(e) => e.preventDefault()}
+                            onClick={() => void fetchSuggestedTitle(entry.sessionId)}
+                          >{suggestingSessionId === entry.sessionId ? '…' : '✦'}</button>
+                          <button
+                            type="submit"
+                            className="chat-session-rename-confirm"
+                            aria-label="Confirm rename"
+                            onMouseDown={(e) => e.preventDefault()}
+                          >✓</button>
+                          <button
+                            type="button"
+                            className="rename-cancel-btn"
+                            aria-label="Cancel rename"
+                            title="Cancel"
+                            onMouseDown={(e) => e.preventDefault()}
+                            onClick={() => { setRenamingSessionId(''); setRenameInput(''); }}
+                          >✕</button>
+                        </div>
                       </form>
                     ) : (
                       <button
@@ -1230,7 +1308,7 @@ export default function ExampleItemsPage() {
                       </button>
                     )}
                     <div className="chat-session-actions">
-                      {(!showSessionManager || renamingSessionId !== entry.sessionId) && (
+                      {renamingSessionId !== entry.sessionId && (
                         <button
                           className="chat-session-rename-btn"
                           onMouseDown={(e) => e.preventDefault()}
@@ -1347,7 +1425,7 @@ export default function ExampleItemsPage() {
 
             <div className="chat-capability-note">
               <strong>Web-enabled agent</strong>
-              <span>The assistant can now use <code>search_web</code> for current info and <code>fetch_url_content</code> to inspect a selected page more deeply.</span>
+              <span>The assistant can use <code>search_web</code> for current info and <code>fetch_url_content</code> to inspect a selected page more deeply.</span>
             </div>
           </div>
         </aside>
@@ -1640,11 +1718,25 @@ export default function ExampleItemsPage() {
                           className="chat-session-rename-confirm"
                           onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); }}
                         >✓</button>
+                        <button
+                          type="button"
+                          className="rename-cancel-btn"
+                          aria-label="Cancel rename"
+                          title="Cancel"
+                          onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); }}
+                          onClick={(e) => { e.preventDefault(); e.stopPropagation(); setRenamingSessionId(''); setRenameInput(''); }}
+                        >✕</button>
                       </form>
                     ) : (
                       <>
                         <strong>{entry.title || entry.sessionId.slice(0, 8)}</strong>
                         <span>{entry.providerName || 'unknown'} / {entry.model || 'unknown'}</span>
+                        {currentUser.role === 'admin' && (entry.ownerName || entry.ownerUsername) && (
+                          <span className="session-owner-label">
+                            {entry.ownerName || entry.ownerUsername}
+                            {entry.ownerUsername && entry.ownerName ? ` (@${entry.ownerUsername})` : ''}
+                          </span>
+                        )}
                         <div className="pill-row compact">
                           <span className="pill">msgs {entry.recentCount}</span>
                           <span className="pill">tools {entry.toolTraceCount}</span>
@@ -1654,17 +1746,26 @@ export default function ExampleItemsPage() {
                   </div>
                   <div className="session-manager-row-actions" onClick={(e) => e.stopPropagation()}>
                     {renamingSessionId !== entry.sessionId && (
-                      <button
-                        type="button"
-                        className="session-manager-rename-btn"
-                        onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); }}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          startRenamingSession(entry.sessionId, entry.title);
-                        }}
-                        title="Rename"
-                      >✎</button>
+                      <>
+                        <button
+                          type="button"
+                          className="session-manager-goto-btn"
+                          onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); }}
+                          onClick={(e) => { e.preventDefault(); e.stopPropagation(); void loadSession(entry.sessionId); setShowSessionManager(false); }}
+                          title="Go to session"
+                        >Go to</button>
+                        <button
+                          type="button"
+                          className="session-manager-rename-btn"
+                          onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); }}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            startRenamingSession(entry.sessionId, entry.title);
+                          }}
+                          title="Rename"
+                        >✎</button>
+                      </>
                     )}
                     {entry.sessionId === session?.sessionId && (
                       <span className="session-manager-active-badge">active</span>
@@ -1849,6 +1950,9 @@ export default function ExampleItemsPage() {
                           <div className="memory-entry-info">
                             <span className="memory-entry-key">{entry.storedKey}</span>
                             <span className="memory-entry-value">{entry.preview}</span>
+                            {currentUser.role === 'admin' && (entry.ownerName || entry.ownerUsername) && (
+                              <span className="memory-owner-label">{entry.ownerName || entry.ownerUsername}</span>
+                            )}
                           </div>
                           <button
                             type="button"
@@ -1873,6 +1977,9 @@ export default function ExampleItemsPage() {
                           <div className="memory-entry-info">
                             <span className="memory-entry-key">{entry.subject}.{entry.attribute}</span>
                             <span className="memory-entry-value">{entry.preview}</span>
+                            {currentUser.role === 'admin' && (entry.ownerName || entry.ownerUsername) && (
+                              <span className="memory-owner-label">{entry.ownerName || entry.ownerUsername}</span>
+                            )}
                           </div>
                           <button
                             type="button"

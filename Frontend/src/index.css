@@ -587,6 +587,22 @@
 	flex: 1;
 }
 
+.chat-session-rename-form--sidebar {
+	flex-direction: column;
+	align-items: stretch;
+	gap: 6px;
+}
+
+.chat-session-rename-form--sidebar .chat-session-rename-input {
+	width: 100%;
+}
+
+.chat-session-rename-btns {
+	display: flex;
+	gap: 4px;
+	align-items: center;
+}
+
 .chat-session-rename-input {
 	flex: 1;
 	min-width: 0;
@@ -2361,6 +2377,58 @@ select:disabled {
 	flex-shrink: 0;
 }
 
+.session-manager-goto-btn {
+	padding: 4px 10px;
+	border-radius: 999px;
+	border: 1px solid rgba(125, 49, 21, 0.22);
+	background: rgba(255, 250, 240, 0.92);
+	color: var(--accent-deep);
+	font-size: 0.78rem;
+	font-weight: 700;
+	cursor: pointer;
+	white-space: nowrap;
+	transition: background 120ms ease, border-color 120ms ease;
+}
+
+.session-manager-goto-btn:hover {
+	background: var(--accent-soft);
+	border-color: rgba(125, 49, 21, 0.38);
+}
+
+.session-owner-label {
+	font-size: 0.75rem;
+	color: var(--muted);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.memory-owner-label {
+	font-size: 0.72rem;
+	color: var(--muted);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.rename-cancel-btn {
+	padding: 5px 8px;
+	border-radius: 999px;
+	border: 1px solid rgba(125, 49, 21, 0.18);
+	background: rgba(255, 244, 240, 0.85);
+	color: var(--muted);
+	font-size: 0.85rem;
+	line-height: 1;
+	cursor: pointer;
+	flex-shrink: 0;
+	transition: background 120ms ease, color 120ms ease;
+}
+
+.rename-cancel-btn:hover {
+	background: rgba(253, 226, 219, 0.9);
+	color: var(--accent-deep);
+}
+
 .session-manager-rename-btn {
 	padding: 6px 9px;
 	border-radius: 999px;
@@ -2528,6 +2596,60 @@ select:disabled {
 }
 
 .auth-gate-btn:disabled {
+	opacity: 0.5;
+	cursor: default;
+}
+
+.auth-gate-tabs {
+	display: flex;
+	gap: 4px;
+	margin-bottom: 12px;
+}
+
+.auth-gate-tab {
+	flex: 1;
+	padding: 8px 12px;
+	border-radius: 8px;
+	border: 1px solid #9e9080;
+	background: transparent;
+	color: #5a5040;
+	font-size: 0.85rem;
+	font-weight: 500;
+	cursor: pointer;
+	transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.auth-gate-tab:hover {
+	background: rgba(0, 0, 0, 0.06);
+	color: #2a1f10;
+	border-color: #7a6a58;
+}
+
+.auth-gate-tab--active {
+	background: var(--accent, #5b6af8);
+	border-color: var(--accent, #5b6af8);
+	color: #fff;
+}
+
+.upgrade-to-power-btn {
+	padding: 4px 10px;
+	border-radius: 999px;
+	border: 1px solid var(--accent, #5b6af8);
+	background: transparent;
+	color: var(--accent, #5b6af8);
+	font-size: 0.72rem;
+	font-weight: 600;
+	cursor: pointer;
+	white-space: nowrap;
+	transition: background 120ms ease, color 120ms ease;
+}
+
+.upgrade-to-power-btn:hover:not(:disabled) {
+	background: var(--accent, #5b6af8);
+	color: #fff;
+}
+
+.upgrade-to-power-btn:disabled {
 	opacity: 0.5;
 	cursor: default;
 }

@@ -1,0 +1,17 @@
+.claude/
+.history/
+.vscode/
+
+AI_TemplateCreation.md
+
+Backend/config.json
+Backend/logs/
+Backend/node_modules/
+Backend/public/dist/
+Backend/sessions/
+Frontend/node_modules/
+Frontend/dist/
+
+*.log
+.DS_Store
+Thumbs.db

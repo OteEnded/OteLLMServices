@@ -1,0 +1,9 @@
+{
+  "app": {
+    "name": "Ote's LLM Services",
+    "subtitle": "Fastify hosts the agent runtime, API routes, session memory, and the local test console."
+  },
+  "api": {
+    "base_url": "https://llmservices.otenization.com"
+  }
+}

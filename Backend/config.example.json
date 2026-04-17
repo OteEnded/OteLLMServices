@@ -1,0 +1,103 @@
+{
+    "app": {
+        "port": 8101
+    },
+    "auth": {
+        "sessionSecret": "change-this-internal-secret",
+        "sessionTtlSeconds": 604800,
+        "cookieName": "ai_llmservices_auth"
+    },
+    "logging": {
+        "message": {
+            "log_directory": "./logs",
+            "log_file_prefix": "message_",
+            "log_file_postfix": "",
+            "log_to_file": true,
+            "log_to_console": true,
+            "log_to_database": true
+        },
+        "request": {
+            "log_directory": "./logs",
+            "log_file_prefix": "requests_",
+            "log_file_postfix": "",
+            "log_to_file": true,
+            "log_to_console": true,
+            "log_to_database": true
+        },
+        "fastify": true,
+        "sequelize": {
+            "benchmark": true,
+            "log_directory": "./logs",
+            "log_file_prefix": "queries_",
+            "log_file_postfix": "",
+            "log_to_file": true,
+            "log_to_console": true
+        }
+    },
+    "database": {
+        "enabled": false,
+        "sync": {
+            "force": false,
+            "alter": false
+        },
+        "seed": {
+            "force_template_items_sync": false
+        },
+        "connection": {
+            "username": "",
+            "password": "",
+            "database": "",
+            "schemas": {
+                "parent": "public",
+                "project": ""
+            },
+            "host": "127.0.0.1",
+            "port": 5432,
+            "dialect": "postgres"
+        }
+    },
+    "aiService": {
+        "activeProvider": "ollama",
+        "maxToolCalls": 5,
+        "sessionPolicy": {
+            "maxRecentMessages": 20,
+            "maxToolTraceEntries": 100,
+            "maxToolCalls": 5
+        },
+        "sessionStore": {
+            "directory": "sessions/ai",
+            "autoSave": true,
+            "autoLoadLast": true,
+            "persistSummary": true
+        },
+        "braveSearch": {
+            "apiKey": "",
+            "apiKeyEnv": "BRAVE_API_KEY"
+        },
+        "providers": {
+            "ollama": {
+                "kind": "ollama",
+                "host": "http://127.0.0.1:11434",
+                "model": "qwen3.5:latest"
+            },
+            "openrouter": {
+                "kind": "openai-compatible",
+                "apiUrl": "https://openrouter.ai/api/v1/chat/completions",
+                "apiKey": "",
+                "apiKeyEnv": "AI_PROVIDER_OPENROUTER_API_KEY",
+                "model": "openai/gpt-4o-mini",
+                "headers": {
+                    "HTTP-Referer": "https://localhost/ai-llmservices",
+                    "X-Title": "AI_LLMServices"
+                }
+            },
+            "siliconflow": {
+                "kind": "openai-compatible",
+                "apiUrl": "https://api.siliconflow.com/v1/chat/completions",
+                "apiKey": "",
+                "apiKeyEnv": "AI_PROVIDER_SILICONFLOW_API_KEY",
+                "model": "deepseek-ai/DeepSeek-V3.2"
+            }
+        }
+    }
+}

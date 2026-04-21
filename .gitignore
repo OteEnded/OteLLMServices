@@ -3,6 +3,10 @@
 .vscode/
 
 AI_TemplateCreation.md
+AI_CarryOn.md
+AI_ProgressTracking.md
+Claude_CarryOn.md
+Claude_Assigned.md
 
 Backend/config.json
 Backend/logs/
